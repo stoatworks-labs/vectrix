@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(Vectrix VERSION 0.1.13 LANGUAGES C CXX)
+project(Vectrix VERSION 0.1.14 LANGUAGES C CXX)
 
 #-----------------------------------------------------------------------------
 # Architecture. Must sit immediately after project() and before any target
@@ -154,6 +154,8 @@ add_library(vectrix_core OBJECT
     source/render/shaders/Decay.cpp
     source/render/shaders/Bloom.cpp
     source/render/shaders/Glass.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_include_directories(vectrix_core PUBLIC
@@ -161,6 +163,13 @@ target_include_directories(vectrix_core PUBLIC
 target_link_libraries(vectrix_core PUBLIC ffgl::sdk)
 target_compile_definitions(vectrix_core PUBLIC VECTRIX_VERSION="${PROJECT_VERSION}")
 set_target_properties(vectrix_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets (presets/arena/**.xml, built by arena_presets.py),
+# written into Resolume's preset folders on first load, both plugins' presets
+# in both bundles, under one ledger keyed by VX01. See source/ArenaPresets.h.
+# Anywhere but Resolume it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(vectrix_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" VX01)
 
 if(VECTRIX_WITH_OPUS)
     target_link_libraries(vectrix_core PUBLIC opusfile)

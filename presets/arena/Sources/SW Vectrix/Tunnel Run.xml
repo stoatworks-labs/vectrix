@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Tunnel Run" uniqueId="VX01" className="SW Vectrix">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <VideoSource storage="0" name="VideoSource" type="GeneratorVideoSource">
+    <RenderPass name="SW Vectrix" type="FFGLGenerator" uniqueTypeId="VX01" uniqueId="4415348533111" baseType="Generator">
+      <Params name="Params">
+        <ParamChoice name="Source" T="FLOAT" default="0" value="2" storeChoices="0"/>
+        <ParamChoice name="Wave X" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Wave Y" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Frequency X" T="DOUBLE" default="0.7699999809265137" value="0.77">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Ratio" T="FLOAT" default="3" value="0" storeChoices="0"/>
+        <Param name="Free Y" T="BOOL" default="0" value="0"/>
+        <ParamRange name="Frequency Y" T="DOUBLE" default="0.7699999809265137" value="0.7699999809265137">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Phase Y" T="DOUBLE" default="0.25" value="0.25">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Width X" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Width Y" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Detune" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <Param name="Hard Sync" T="BOOL" default="0" value="0"/>
+        <Param name="Blank on Retrace" T="BOOL" default="0" value="0"/>
+        <ParamRange name="Refresh Rate" T="DOUBLE" default="0.5" value="0.48">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Retrace Speed" T="DOUBLE" default="0.3700000047683716" value="0.3700000047683716">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <Param name="VCA" T="BOOL" default="0" value="0"/>
+        <Param name="Gate" T="BOOL" default="0" value="0"/>
+        <Param name="Compressor" T="BOOL" default="0" value="0"/>
+        <Param name="Rectifier" T="BOOL" default="0" value="0"/>
+        <Param name="Slew Limiter" T="BOOL" default="0" value="0"/>
+        <Param name="Drive" T="BOOL" default="0" value="0"/>
+        <Param name="Ring Mod" T="BOOL" default="0" value="0"/>
+        <Param name="Bitcrush" T="BOOL" default="0" value="0"/>
+        <Param name="Phaser" T="BOOL" default="0" value="0"/>
+        <Param name="Flanger" T="BOOL" default="0" value="0"/>
+        <Param name="Chorus" T="BOOL" default="0" value="0"/>
+        <Param name="Delay" T="BOOL" default="0" value="1"/>
+        <Param name="Reverb" T="BOOL" default="0" value="0"/>
+        <ParamRange name="Deflection" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Rotation" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Skew" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <Param name="DC Block" T="BOOL" default="1" value="1"/>
+        <ParamRange name="Amp Slew" T="DOUBLE" default="0.699999988079071" value="0.699999988079071">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Bandwidth X" T="DOUBLE" default="0.8399999737739563" value="0.8399999737739563">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Bandwidth Y" T="DOUBLE" default="0.6600000262260437" value="0.6600000262260437">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Damping Factor" T="DOUBLE" default="0.05999999865889549" value="0.05999999865889549">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Beam" T="DOUBLE" default="0.44999998807907104" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Focus" T="DOUBLE" default="0.30000001192092896" value="0.28">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Blooming" T="DOUBLE" default="0.3499999940395355" value="0.3499999940395355">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Blanking Leak" T="DOUBLE" default="0" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Phosphor" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamRange name="Persistence" T="DOUBLE" default="0.25" value="0.4">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Halation" T="DOUBLE" default="0.3499999940395355" value="0.3">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Halation Radius" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Face Black" T="DOUBLE" default="0.8500000238418579" value="0.88">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Contrast Filter" T="DOUBLE" default="0.5" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Graticule" T="DOUBLE" default="0.25" value="0">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Preset" T="FLOAT" default="0" value="9" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="VX01"/>
+    </RenderPass>
+  </VideoSource>
+</Preset>

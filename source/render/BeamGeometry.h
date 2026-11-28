@@ -109,6 +109,12 @@ public:
 		/// Drop the phosphor history. For a Reset control, and for the first
 		/// frame after the host reloads a composition.
 		bool clearHistory = false;
+
+		/// Hand the face out as straight colour rather than premultiplied. Set
+		/// by the FFGL source build: Resolume reads a source's pixels straight
+		/// and an effect's premultiplied. Ignored with a clip, which is always
+		/// premultiplied.
+		bool straightAlpha = false;
 	};
 
 	bool InitGL();
@@ -128,6 +134,13 @@ public:
 	             GLuint hostFBO, const GLint viewport[ 4 ],
 	             GLuint clipTexture, float maxU, float maxV );
 
+	/// The frame Render last drew, drawn again: no decay, no deposit, and the
+	/// ping-pong left where it is. For the host rendering one instant more than
+	/// once (preview, output, thumbnail), which must not age the phosphor.
+	/// False, drawing nothing, until Render has run once.
+	bool Present( const RenderParams& params, GLuint hostFBO, const GLint viewport[ 4 ],
+	              GLuint clipTexture, float maxU, float maxV );
+
 	/// Texels down the face buffer this frame, for the diagnostics log and the
 	/// offline harness. Zero before the first successful Render.
 	int FaceHeight() const
@@ -136,6 +149,14 @@ public:
 	}
 
 private:
+	/// Render and Present, which differ only in whether the phosphor moves on.
+	bool draw( const Sample* samples, int n, const RenderParams& params,
+	           GLuint hostFBO, const GLint viewport[ 4 ],
+	           GLuint clipTexture, float maxU, float maxV, bool again );
+
+	/// Whether Render has drawn a frame since InitGL, so Present has one.
+	bool rendered = false;
+
 	/// Uniforms declared by the shared fragment prelude, and therefore needed by
 	/// every pass that turns excitation into light.
 	void SetPreludeUniforms( ffglex::FFGLShader& shader, const RenderParams& params,

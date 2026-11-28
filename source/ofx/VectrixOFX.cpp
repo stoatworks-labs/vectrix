@@ -1075,15 +1075,32 @@ public:
 				// something you see through.
 				const float emissive = saturate( std::max( emitted[ 0 ], std::max( emitted[ 1 ], emitted[ 2 ] ) ) );
 				const float coverage = s.hasClip ? std::max( s.faceBlack * faceMask, emissive ) : faceMask;
-				const float alpha    = saturate( std::max( throughA, coverage ) ) * s.opacity;
+				float alpha = saturate( std::max( throughA, coverage ) );
 
 				// Only the floor is clamped. Nothing here can produce negative light,
 				// so a negative value means the clip arrived with one; clamping the
 				// ceiling as well would quietly change a passthrough of any clip that
 				// carries values above 1, which some do.
-				dstPix[ 0 ] = toPix( std::max( colour[ 0 ], 0.0f ) );
-				dstPix[ 1 ] = toPix( std::max( colour[ 1 ], 0.0f ) );
-				dstPix[ 2 ] = toPix( std::max( colour[ 2 ], 0.0f ) );
+				for( int k = 0; k < 3; ++k )
+					colour[ k ] = std::max( colour[ k ], 0.0f );
+
+				// Premultiplied out, so Mix scales the colour with the alpha. Over a
+				// clip it is a dry/wet back to the clip as it arrived; as a
+				// generator, plain opacity. Before 0.1.14 it scaled the alpha alone,
+				// which premultiplied is additive light.
+				if( s.opacity < 1.0f )
+				{
+					float dry[ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
+					if( s.hasClip )
+						readDry( x, y, dry );
+					for( int k = 0; k < 3; ++k )
+						colour[ k ] = mix( dry[ k ], colour[ k ], s.opacity );
+					alpha = mix( dry[ 3 ], alpha, s.opacity );
+				}
+
+				dstPix[ 0 ] = toPix( colour[ 0 ] );
+				dstPix[ 1 ] = toPix( colour[ 1 ] );
+				dstPix[ 2 ] = toPix( colour[ 2 ] );
 				if( nComponents == 4 )
 					dstPix[ 3 ] = toPix( alpha );
 			}
@@ -1097,6 +1114,21 @@ private:
 			return static_cast< PIX >( value );
 		const float scaled = value * static_cast< float >( maxValue );
 		return static_cast< PIX >( std::clamp( scaled, 0.0f, static_cast< float >( maxValue ) ) + 0.5f );
+	}
+
+	/// The clip's own pixel at (x, y), unwarped: what Mix fades back to.
+	void readDry( int x, int y, float* out ) const
+	{
+		if( srcImg == nullptr )
+			return;
+		const PIX* pix = static_cast< const PIX* >( srcImg->getPixelAddress( x, y ) );
+		if( pix == nullptr )
+			return;
+		const float inv = 1.0f / static_cast< float >( maxValue );
+		out[ 0 ] = static_cast< float >( pix[ 0 ] ) * inv;
+		out[ 1 ] = static_cast< float >( pix[ 1 ] ) * inv;
+		out[ 2 ] = static_cast< float >( pix[ 2 ] ) * inv;
+		out[ 3 ] = nComponents == 4 ? static_cast< float >( pix[ 3 ] ) * inv : 1.0f;
 	}
 
 	void readClip( const GlassSetup& s, int x, int y, const OfxRectI& bounds,

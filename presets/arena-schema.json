@@ -1,0 +1,1580 @@
+{
+  "SW Vectrix": {
+    "uid": "VX01",
+    "kind": "source",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Detail",
+        "type": "choice",
+        "options": [
+          "Draft",
+          "Normal",
+          "Fine"
+        ],
+        "default": "Normal",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Seed",
+        "type": "range",
+        "min": 1.0,
+        "max": 9999.0,
+        "default": 1.0
+      },
+      {
+        "name": "Source",
+        "type": "choice",
+        "options": [
+          "Oscillator",
+          "Shape",
+          "Wireframe",
+          "Audio File"
+        ],
+        "default": "Oscillator",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Wave X",
+        "type": "choice",
+        "options": [
+          "Sine",
+          "Triangle",
+          "Saw",
+          "Ramp",
+          "Pulse",
+          "Noise",
+          "Sample & Hold"
+        ],
+        "default": "Sine",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Wave Y",
+        "type": "choice",
+        "options": [
+          "Sine",
+          "Triangle",
+          "Saw",
+          "Ramp",
+          "Pulse",
+          "Noise",
+          "Sample & Hold"
+        ],
+        "default": "Sine",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Frequency X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.7699999809265137
+      },
+      {
+        "name": "Ratio",
+        "type": "choice",
+        "options": [
+          "1:1",
+          "2:1",
+          "1:2",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "5:4",
+          "4:5",
+          "5:3",
+          "3:5",
+          "3:1",
+          "1:3",
+          "5:2",
+          "2:5",
+          "7:4",
+          "4:7",
+          "8:5",
+          "5:8",
+          "9:8",
+          "8:9"
+        ],
+        "default": "3:2",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0,
+          16.0,
+          17.0,
+          18.0,
+          19.0,
+          20.0
+        ],
+        "default_value": 3.0
+      },
+      {
+        "name": "Free Y",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Frequency Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.7699999809265137
+      },
+      {
+        "name": "Phase Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Width X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Width Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Detune",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Hard Sync",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Blank on Retrace",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Refresh Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Retrace Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3700000047683716
+      },
+      {
+        "name": "VCA",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Gate",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Compressor",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Rectifier",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Slew Limiter",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Drive",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Ring Mod",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Bitcrush",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Phaser",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Flanger",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Chorus",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Delay",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Reverb",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Deflection",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Offset X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Offset Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Rotation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Skew",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "DC Block",
+        "type": "bool",
+        "default": true
+      },
+      {
+        "name": "Amp Slew",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.699999988079071
+      },
+      {
+        "name": "Bandwidth X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8399999737739563
+      },
+      {
+        "name": "Bandwidth Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6600000262260437
+      },
+      {
+        "name": "Damping Factor",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.05999999865889549
+      },
+      {
+        "name": "Beam",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Focus",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Blooming",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Blanking Leak",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Phosphor",
+        "type": "choice",
+        "options": [
+          "P31 Green",
+          "P1 Green",
+          "P2 Long Green",
+          "P7 Blue/Amber",
+          "P11 Blue",
+          "P39 Very Long"
+        ],
+        "default": "P31 Green",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Persistence",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Halation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Halation Radius",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Face Aspect",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Corner Radius",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Screen Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.38999998569488525
+      },
+      {
+        "name": "Curvature",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Vignette",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Face Black",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8500000238418579
+      },
+      {
+        "name": "Contrast Filter",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Graticule",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Audio",
+        "type": "choice",
+        "options": [
+          "Local",
+          "Composition",
+          "External"
+        ],
+        "default": "Composition",
+        "values": [
+          2.0,
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "LFO 1 Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "LFO 1 Depth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "LFO 2 Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "LFO 2 Depth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Mod 1",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 1 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 1 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 2",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 2 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 2 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 3",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 3 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 3 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 4",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 4 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 4 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Lissajous",
+          "Rosette Fold",
+          "Spring Halo",
+          "Tape Ghosts",
+          "The Rotator",
+          "Raster",
+          "Constellation",
+          "Mountains",
+          "Tunnel Run",
+          "Spinning Cube",
+          "Star",
+          "Scope Music",
+          "Fuzz Box",
+          "Ring Warp",
+          "Vectrex"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "default_value": 0.0
+      }
+    ]
+  },
+  "SW Vectrix Trace": {
+    "uid": "VX02",
+    "kind": "effect",
+    "harvested_from": "Arena 7.29.0",
+    "params": [
+      {
+        "name": "Opacity",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0,
+        "drywet": true
+      },
+      {
+        "name": "Detail",
+        "type": "choice",
+        "options": [
+          "Draft",
+          "Normal",
+          "Fine"
+        ],
+        "default": "Normal",
+        "values": [
+          0.0,
+          1.0,
+          2.0
+        ],
+        "default_value": 1.0
+      },
+      {
+        "name": "Seed",
+        "type": "range",
+        "min": 1.0,
+        "max": 9999.0,
+        "default": 1.0
+      },
+      {
+        "name": "Source",
+        "type": "choice",
+        "options": [
+          "Oscillator",
+          "Shape",
+          "Wireframe",
+          "Audio File",
+          "Trace Input"
+        ],
+        "default": "Oscillator",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Wave X",
+        "type": "choice",
+        "options": [
+          "Sine",
+          "Triangle",
+          "Saw",
+          "Ramp",
+          "Pulse",
+          "Noise",
+          "Sample & Hold"
+        ],
+        "default": "Sine",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Wave Y",
+        "type": "choice",
+        "options": [
+          "Sine",
+          "Triangle",
+          "Saw",
+          "Ramp",
+          "Pulse",
+          "Noise",
+          "Sample & Hold"
+        ],
+        "default": "Sine",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Frequency X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.7699999809265137
+      },
+      {
+        "name": "Ratio",
+        "type": "choice",
+        "options": [
+          "1:1",
+          "2:1",
+          "1:2",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "5:4",
+          "4:5",
+          "5:3",
+          "3:5",
+          "3:1",
+          "1:3",
+          "5:2",
+          "2:5",
+          "7:4",
+          "4:7",
+          "8:5",
+          "5:8",
+          "9:8",
+          "8:9"
+        ],
+        "default": "3:2",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0,
+          16.0,
+          17.0,
+          18.0,
+          19.0,
+          20.0
+        ],
+        "default_value": 3.0
+      },
+      {
+        "name": "Free Y",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Frequency Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.7699999809265137
+      },
+      {
+        "name": "Phase Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Width X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Width Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Detune",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Hard Sync",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Blank on Retrace",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Refresh Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Retrace Speed",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3700000047683716
+      },
+      {
+        "name": "VCA",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Gate",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Compressor",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Rectifier",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Slew Limiter",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Drive",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Ring Mod",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Bitcrush",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Phaser",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Flanger",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Chorus",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Delay",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Reverb",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Deflection",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Offset X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Offset Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Rotation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Skew",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "DC Block",
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "Amp Slew",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.699999988079071
+      },
+      {
+        "name": "Bandwidth X",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8399999737739563
+      },
+      {
+        "name": "Bandwidth Y",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.6600000262260437
+      },
+      {
+        "name": "Damping Factor",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.05999999865889549
+      },
+      {
+        "name": "Beam",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.44999998807907104
+      },
+      {
+        "name": "Focus",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "Blooming",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Blanking Leak",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Phosphor",
+        "type": "choice",
+        "options": [
+          "P31 Green",
+          "P1 Green",
+          "P2 Long Green",
+          "P7 Blue/Amber",
+          "P11 Blue",
+          "P39 Very Long"
+        ],
+        "default": "P31 Green",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Persistence",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Halation",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.3499999940395355
+      },
+      {
+        "name": "Halation Radius",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Face Aspect",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Corner Radius",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Screen Size",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.38999998569488525
+      },
+      {
+        "name": "Curvature",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Vignette",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.20000000298023224
+      },
+      {
+        "name": "Face Black",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.8500000238418579
+      },
+      {
+        "name": "Contrast Filter",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Graticule",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      {
+        "name": "Mix",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      {
+        "name": "Audio",
+        "type": "choice",
+        "options": [
+          "Local",
+          "Composition",
+          "External"
+        ],
+        "default": "Composition",
+        "values": [
+          2.0,
+          0.0,
+          1.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "LFO 1 Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.30000001192092896
+      },
+      {
+        "name": "LFO 1 Depth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "LFO 2 Rate",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "LFO 2 Depth",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0
+      },
+      {
+        "name": "Mod 1",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 1 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 1 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 2",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 2 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 2 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 3",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 3 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 3 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 4",
+        "type": "choice",
+        "options": [
+          "None",
+          "Source Rate",
+          "Fold",
+          "Ring Depth",
+          "Phaser Rate",
+          "Delay Mix",
+          "Reverb Mix",
+          "Beam",
+          "Persistence"
+        ],
+        "default": "None",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Mod 4 Amount",
+        "type": "range",
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.5
+      },
+      {
+        "name": "Mod 4 Band",
+        "type": "choice",
+        "options": [
+          "Full Range",
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": "Full Range",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "default_value": 0.0
+      },
+      {
+        "name": "Preset",
+        "type": "choice",
+        "options": [
+          "Custom",
+          "Lissajous",
+          "Rosette Fold",
+          "Spring Halo",
+          "Tape Ghosts",
+          "The Rotator",
+          "Raster",
+          "Constellation",
+          "Mountains",
+          "Tunnel Run",
+          "Spinning Cube",
+          "Star",
+          "Scope Music",
+          "Fuzz Box",
+          "Ring Warp",
+          "Vectrex"
+        ],
+        "default": "Custom",
+        "values": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0,
+          11.0,
+          12.0,
+          13.0,
+          14.0,
+          15.0
+        ],
+        "default_value": 0.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "both": [
+    {
+      "name": "Drifting Lissajous",
+      "base": "Lissajous",
+      "params": { "Detune": 0.56 }
+    },
+    {
+      "name": "Hard Sync Sweep",
+      "base": "Lissajous",
+      "params": { "Free Y": true, "Frequency Y": 0.8, "Hard Sync": true }
+    },
+    {
+      "name": "Ringing Amplifier",
+      "base": "Spinning Cube",
+      "params": { "Bandwidth X": 0.35, "Bandwidth Y": 0.35, "Damping Factor": 0.6 }
+    },
+    {
+      "name": "Worn Tube",
+      "base": "Vectrex",
+      "params": { "Blooming": 0.7, "Blanking Leak": 0.4, "Halation Radius": 0.75, "Rotation": 0.52, "Skew": 0.56 }
+    }
+  ]
+}

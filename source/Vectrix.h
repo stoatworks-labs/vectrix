@@ -55,6 +55,11 @@ namespace vectrix
 class VectrixPlugin : public CFFGLPlugin
 {
 public:
+	/// Preset test hooks for `vxtest --hosts`: the ParamIDs a preset drives, in
+	/// presets::Param order, and the id of the Preset choice itself.
+	static const unsigned int* PresetParamIDsForTest( int& count );
+	static unsigned int PresetIDForTest();
+
 	/// Declare the host clock's unit for the offline harness.
 	void SetClockScaleForTest( double scale ) { clock.SetScaleForTest( scale ); }
 	/// The trace source, for the offline harness: its strokes and its CPU half.
@@ -114,6 +119,16 @@ private:
 	/// the answer.
 	void applyVisibility( bool raise );
 	void applyPreset( int presetIndex );
+
+	/// What a preset sets `id` to, or -1 when the preset does not cover it.
+	float presetValue( int presetIndex, unsigned int id ) const;
+
+	/// True when the host is handing back a value it already holds -- the
+	/// active preset's own value echoed back, or the value it sent before the
+	/// preset, still being pushed because it ignores value events. Neither is
+	/// the operator moving a slider (vertigo issue #2).
+	bool hostIsRestatingItself( unsigned int index, float value );
+	void seedHostSaid();
 	void updateAudio();
 	BeamGeometry::RenderParams renderParams( const Resolved& resolved, double frameSeconds ) const;
 
@@ -123,6 +138,12 @@ private:
 	const bool overInput;
 
 	float params[ PT_COUNT ] = {};
+
+	/// The last value the HOST sent for each control, which is not always what
+	/// params[] holds: applyPreset writes params[] and the host has not said
+	/// anything. Seeded from params[] on the first parameter call.
+	float hostSaid[ PT_COUNT ] = {};
+	bool hostSaidSeeded = false;
 
 	Clock clock;
 	Engine engine;

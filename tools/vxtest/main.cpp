@@ -1508,6 +1508,256 @@ IdentityResult identityPass( bool cutTheBeam, int width, int height, int frames 
 	return result;
 }
 
+//---------------------------------------------------------------------------
+// --hosts: every factory preset survives every host behaviour.
+//---------------------------------------------------------------------------
+//
+// What the host does with the values a preset writes is not the plugin's to
+// decide. Three behaviours matter: it reads the value events and pushes our
+// own numbers back ("honours"), it ignores them and carries on pushing what it
+// still believes ("ignores"), or it honours them but hands back a rounded copy
+// ("quantises"). Before 0.1.14 Vectrix recognised only the first, so a host
+// restating what it believed dropped the dropdown straight back to Custom --
+// vertigo issue #2, reported from Resolume on Windows. No GL: this is the
+// parameter plumbing, not the picture.
+int checkHosts()
+{
+	int count               = 0;
+	const unsigned int* ids = VectrixPlugin::PresetParamIDsForTest( count );
+	const unsigned int presetID = VectrixPlugin::PresetIDForTest();
+
+	enum Behaviour { Honours, Ignores, Quantises, BehaviourCount };
+
+	int failures = 0;
+	for( int build = 0; build < 2; ++build )
+	{
+		std::printf( "  %-16s %-8s honours   ignores   quantises\n", "preset", build ? "(effect)" : "(source)" );
+		for( int i = 1; i <= presets::kCount; ++i )
+		{
+			bool result[ BehaviourCount ] = {};
+			for( int b = 0; b < BehaviourCount; ++b )
+			{
+				VectrixPlugin plugin( build == 1 );
+
+				std::vector< float > believed( static_cast< size_t >( count ) );
+				for( int j = 0; j < count; ++j )
+					believed[ j ] = plugin.GetFloatParameter( ids[ j ] );
+
+				plugin.SetFloatParameter( presetID, static_cast< float >( i ) );
+
+				// Twice: a host that pushes every frame pushes more than once.
+				for( int pass = 0; pass < 2; ++pass )
+				{
+					for( int j = 0; j < count; ++j )
+					{
+						const float now = plugin.GetFloatParameter( ids[ j ] );
+						const float push = b == Honours ? now
+						                 : b == Ignores ? believed[ j ]
+						                                : std::round( now * 1000.0f ) / 1000.0f;
+						plugin.SetFloatParameter( ids[ j ], push );
+					}
+				}
+
+				bool ok = std::lround( plugin.GetFloatParameter( presetID ) ) == i;
+				for( int j = 0; j < count && ok; ++j )
+				{
+					const float want = presets::kPresets[ i - 1 ].v[ j ];
+					if( std::fabs( plugin.GetFloatParameter( ids[ j ] ) - want ) > 1.5e-3f * std::max( 1.0f, std::fabs( want ) ) )
+						ok = false;
+				}
+				result[ b ] = ok;
+				if( !ok )
+					++failures;
+			}
+			std::printf( "  %-25s %8s %9s %11s\n", presets::kPresets[ i - 1 ].name,
+			             result[ Honours ] ? "ok" : "FAIL", result[ Ignores ] ? "ok" : "FAIL",
+			             result[ Quantises ] ? "ok" : "FAIL" );
+		}
+	}
+
+	// And the other side of it: a real move still drops the preset.
+	{
+		VectrixPlugin plugin( false );
+		plugin.SetFloatParameter( presetID, 1.0f );
+		const unsigned int id = ids[ count - 1 ];//Graticule, a plain slider
+		const float was = plugin.GetFloatParameter( id );
+		plugin.SetFloatParameter( id, was > 0.5f ? was - 0.25f : was + 0.25f );
+		const bool dropped = std::lround( plugin.GetFloatParameter( presetID ) ) == 0;
+		std::printf( "  an operator's move drops to Custom: %s\n", dropped ? "ok" : "FAIL" );
+		if( !dropped )
+			++failures;
+	}
+
+	std::printf( failures == 0 ? "hosts: ok\n" : "hosts: %d FAILED\n", failures );
+	return failures;
+}
+
+//---------------------------------------------------------------------------
+// --repeat: a frame rendered again at the same instant changes nothing.
+//---------------------------------------------------------------------------
+//
+// Resolume renders one frame to the preview, the output and a thumbnail, all
+// at the same instant. The figure, the phosphor, the trace mask and the LFOs
+// are state; before 0.1.14 the clock clamped each repeat up to 1/240 s, so the
+// beam ran fast and the phosphor aged early whenever the preview was open.
+// Both builds, a preset with a long phosphor, a second of frames: rendered
+// once per frame or three times per frame, the last picture must be the same.
+int checkRepeat()
+{
+	constexpr int kWidth  = 480;
+	constexpr int kHeight = 270;
+	constexpr int kFrames = 60;
+
+	int failures = 0;
+	for( int build = 0; build < 2; ++build )
+	{
+		const bool effect = build == 1;
+		const GLuint clip = effect ? makeClipTexture( kWidth, kHeight ) : 0;
+		std::vector< unsigned char > last[ 2 ];
+
+		for( int run = 0; run < 2; ++run )
+		{
+			Target target = makeTarget( kWidth, kHeight, false );
+			VectrixPlugin plugin( effect );
+			plugin.SetFloatParameter( PT_PRESET, 4.0f );//Tape Ghosts: delay, long phosphor
+			if( !startPlugin( plugin, target ) )
+			{
+				std::fprintf( stderr, "repeat: InitGL failed\n" );
+				return failures + 1;
+			}
+			const int passes = run == 0 ? 1 : 3;
+			bool drew = true;
+			for( int frame = 0; frame < kFrames && drew; ++frame )
+				for( int pass = 0; pass < passes && drew; ++pass )
+					drew = renderFrame( plugin, target, frame, clip );
+			last[ run ] = readBytes( target );
+			plugin.DeInitGL();
+			releaseTarget( target );
+			if( !drew )
+			{
+				std::fprintf( stderr, "repeat: render failed\n" );
+				return failures + 1;
+			}
+		}
+
+		long differ = 0;
+		int worst   = 0;
+		for( size_t i = 0; i < last[ 0 ].size(); ++i )
+		{
+			const int d = std::abs( static_cast< int >( last[ 0 ][ i ] ) - static_cast< int >( last[ 1 ][ i ] ) );
+			worst = std::max( worst, d );
+			differ += d != 0 ? 1 : 0;
+		}
+		std::printf( "  %s: once vs three times per frame, %ld channel values differ, worst %d/255\n",
+		             effect ? "effect" : "source", differ, worst );
+		if( worst != 0 )
+			++failures;
+		if( clip != 0 )
+			glDeleteTextures( 1, &clip );
+	}
+
+	std::printf( failures == 0 ? "repeat: ok\n" : "repeat: %d FAILED\n", failures );
+	return failures;
+}
+
+//---------------------------------------------------------------------------
+// --mix: what Mix does, in the alpha each build hands Resolume.
+//---------------------------------------------------------------------------
+//
+// The effect is premultiplied in and out, and Mix is a dry/wet back to the
+// clip: at 0 the clip exactly, at 0.5 halfway between it and the effect, in
+// colour AND alpha. Before 0.1.14 Mix scaled the alpha alone, which
+// premultiplied is additive light -- over black it changed nothing at all.
+//
+// The source hands Resolume straight colour (Resolume reads a source's pixels
+// that way), so at Mix 0.5 the colour is unchanged where there is any and the
+// alpha is half.
+int checkMix()
+{
+	constexpr int kWidth  = 480;
+	constexpr int kHeight = 270;
+	constexpr int kFrames = 12;
+
+	auto run = [ & ]( bool effect, float mix, GLuint clip, std::vector< unsigned char >& out ) -> bool {
+		Target target = makeTarget( kWidth, kHeight, false );
+		VectrixPlugin plugin( effect );
+		plugin.SetFloatParameter( PT_PRESET, 1.0f );//Lissajous
+		plugin.SetFloatParameter( PT_MIX, mix );
+		if( !startPlugin( plugin, target ) )
+			return false;
+		bool drew = true;
+		for( int frame = 0; frame < kFrames && drew; ++frame )
+			drew = renderFrame( plugin, target, frame, clip );
+		out = readBytes( target );
+		plugin.DeInitGL();
+		releaseTarget( target );
+		return drew;
+	};
+
+	int failures = 0;
+
+	// The effect.
+	{
+		const GLuint clip = makeClipTexture( kWidth, kHeight );
+		Target probe      = makeTarget( kWidth, kHeight, false );
+		std::vector< unsigned char > wet, half, dry, input( static_cast< size_t >( kWidth ) * kHeight * 4 );
+		glBindTexture( GL_TEXTURE_2D, clip );
+		glGetTexImage( GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, input.data() );
+		glBindTexture( GL_TEXTURE_2D, 0 );
+		releaseTarget( probe );
+
+		if( !run( true, 1.0f, clip, wet ) || !run( true, 0.5f, clip, half ) || !run( true, 0.0f, clip, dry ) )
+		{
+			std::fprintf( stderr, "mix: effect render failed\n" );
+			return 1;
+		}
+
+		int worstDry = 0, worstHalf = 0;
+		for( size_t i = 0; i < input.size(); ++i )
+		{
+			worstDry = std::max( worstDry, std::abs( static_cast< int >( dry[ i ] ) - static_cast< int >( input[ i ] ) ) );
+			const float want = 0.5f * ( static_cast< float >( wet[ i ] ) + static_cast< float >( input[ i ] ) );
+			worstHalf = std::max( worstHalf, static_cast< int >( std::ceil( std::fabs( static_cast< float >( half[ i ] ) - want ) ) ) );
+		}
+		std::printf( "  effect: Mix 0 against the clip, worst %d/255; Mix 0.5 against halfway, worst %d/255\n",
+		             worstDry, worstHalf );
+		if( worstDry != 0 )
+			++failures;
+		if( worstHalf > 1 )
+			++failures;
+		glDeleteTextures( 1, &clip );
+	}
+
+	// The source.
+	{
+		std::vector< unsigned char > full, half;
+		if( !run( false, 1.0f, 0, full ) || !run( false, 0.5f, 0, half ) )
+		{
+			std::fprintf( stderr, "mix: source render failed\n" );
+			return failures + 1;
+		}
+		int worstColour = 0, worstAlpha = 0;
+		long lit = 0;
+		for( size_t i = 0; i < full.size(); i += 4 )
+		{
+			if( full[ i + 3 ] < 16 )
+				continue;
+			++lit;
+			for( int k = 0; k < 3; ++k )
+				worstColour = std::max( worstColour, std::abs( static_cast< int >( full[ i + k ] ) - static_cast< int >( half[ i + k ] ) ) );
+			const float want = 0.5f * static_cast< float >( full[ i + 3 ] );
+			worstAlpha = std::max( worstAlpha, static_cast< int >( std::ceil( std::fabs( static_cast< float >( half[ i + 3 ] ) - want ) ) ) );
+		}
+		std::printf( "  source: Mix 0.5 against Mix 1 over %ld covered pixels: colour worst %d/255, "
+		             "alpha against half worst %d/255\n", lit, worstColour, worstAlpha );
+		if( lit == 0 || worstColour != 0 || worstAlpha > 1 )
+			++failures;
+	}
+
+	std::printf( failures == 0 ? "mix: ok\n" : "mix: %d FAILED\n", failures );
+	return failures;
+}
+
 int checkIdentity()
 {
 	constexpr int kWidth  = 640;
@@ -2228,6 +2478,11 @@ int checkNames( bool overInput )
 
 	int over = 0;
 
+	// A name used twice is as broken as one cut short: Arena keys a control by
+	// its name, so its REST API, Companion and a saved preset reach only one of
+	// the two. The compressor's Ratio shared the oscillator's until 0.1.14.
+	std::map< std::string, unsigned int > seen;
+
 	for( unsigned int id = 0; id < PT_COUNT; ++id )
 	{
 		const char* name = plugin.GetParamName( id );
@@ -2237,6 +2492,12 @@ int checkNames( bool overInput )
 		if( length > 16 )
 		{
 			std::printf( "  %-8s name     %-3u  %-28s %zu\n", which, id, name, length );
+			++over;
+		}
+		const auto first = seen.emplace( name, id );
+		if( !first.second )
+		{
+			std::printf( "  %-8s twice    %-3u  %-28s also %u\n", which, id, name, first.first->second );
 			++over;
 		}
 	}
@@ -2285,7 +2546,7 @@ int checkNames( bool overInput )
 
 int checkNames()
 {
-	std::printf( "names and displays longer than FFGL's 16 characters:\n\n" );
+	std::printf( "names and displays longer than FFGL's 16 characters, and names used twice:\n\n" );
 
 	// Both variants: they do not declare the same controls, so checking one
 	// says nothing about the other.
@@ -2523,6 +2784,9 @@ void usage()
 		"  --fx                Householder is orthogonal; a knob move keeps the tails (no GL)\n"
 		"  --drift             ten minutes of phase accumulation stays exact (no GL)\n"
 		"  --trace             the Trace source lands on the clip's edges, one closed stroke a loop\n"
+		"  --hosts             every preset survives every host behaviour (no GL)\n"
+		"  --repeat            a frame rendered again at the same instant changes nothing\n"
+		"  --mix               Mix is dry/wet on the effect, opacity on the straight source\n"
 		"  --all               every check above, with a summary\n"
 		"\n"
 		"  --out PATH          render one frame to a PNG\n"
@@ -2584,6 +2848,9 @@ int main( int argc, char** argv )
 	bool doFx       = false;
 	bool doDrift    = false;
 	bool doTrace    = false;
+	bool doHosts    = false;
+	bool doRepeat   = false;
+	bool doMix      = false;
 
 	for( int i = 1; i < argc; ++i )
 	{
@@ -2608,8 +2875,12 @@ int main( int argc, char** argv )
 		else if( arg == "--fx" ) doFx = true;
 		else if( arg == "--drift" ) doDrift = true;
 		else if( arg == "--trace" ) doTrace = true;
+		else if( arg == "--hosts" ) doHosts = true;
+		else if( arg == "--repeat" ) doRepeat = true;
+		else if( arg == "--mix" ) doMix = true;
 		else if( arg == "--all" )
-			doEnergy = doDwell = doRate = doPoint = doBlank = doIdentity = doFx = doDrift = doTrace = true;
+			doEnergy = doDwell = doRate = doPoint = doBlank = doIdentity = doFx = doDrift = doTrace = doHosts
+			    = doRepeat = doMix = true;
 		else if( arg == "--size" )
 		{
 			const std::string value = next();
@@ -2636,8 +2907,8 @@ int main( int argc, char** argv )
 	}
 
 	const bool anyGL = doEnergy || doDwell || doRate || doPoint || doBlank || doIdentity || doTrace
-	                   || !outPath.empty() || pipeMode;
-	const bool any   = anyGL || doFx || doDrift || doList || doNames;
+	                   || doRepeat || doMix || !outPath.empty() || pipeMode;
+	const bool any   = anyGL || doFx || doDrift || doList || doNames || doHosts;
 	if( !any )
 	{
 		usage();
@@ -2667,6 +2938,8 @@ int main( int argc, char** argv )
 		failures += checkFx();
 	if( doDrift )
 		failures += checkDrift();
+	if( doHosts )
+		failures += checkHosts();
 
 	CGLContextObj context = nullptr;
 	if( anyGL )
@@ -2710,6 +2983,10 @@ int main( int argc, char** argv )
 		failures += checkIdentity();
 	if( doTrace )
 		failures += checkTrace();
+	if( doRepeat )
+		failures += checkRepeat();
+	if( doMix )
+		failures += checkMix();
 
 	if( !outPath.empty() )
 	{

@@ -278,7 +278,7 @@ head_ "The invariants"
 # These are the point of the harness: they turn "brightness follows dwell time"
 # from a sentence in AGENTS.md into something a machine checks.
 if [ -x build/vxtest ]; then
-    for test in energy dwell rate point blank identity fx drift names trace; do
+    for test in energy dwell rate point blank identity fx drift names trace hosts repeat mix; do
         log="/tmp/vectrix-$test.log"
         if ./build/vxtest "--$test" >"$log" 2>&1; then
             ok "vxtest --$test"
@@ -316,6 +316,31 @@ if python3 tools/check_presets.py >/tmp/vectrix-presets.log 2>&1; then
 else
     bad "a preset row is the wrong length -- see /tmp/vectrix-presets.log"
     cat /tmp/vectrix-presets.log
+fi
+
+# ---------------------------------------------------------------------------
+head_ "Arena presets"
+# ---------------------------------------------------------------------------
+# presets/arena.json is generated from source/Presets.h, and the XML CMake
+# compiles in is built from it by stoatworks-backend/resolume-presets. Both
+# must be current. The kit lives outside this repo, so a machine without the
+# backend checkout skips that half.
+if python3 tools/arena_presets_table.py --check >/tmp/vectrix-arena-presets.log 2>&1; then
+    ok "presets/arena.json agrees with source/Presets.h"
+else
+    bad "presets/arena.json is stale -- see /tmp/vectrix-arena-presets.log"
+    cat /tmp/vectrix-arena-presets.log
+fi
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [ -f "$KIT" ]; then
+    if python3 "$KIT" build . --check >/tmp/vectrix-arena-xml.log 2>&1; then
+        ok "presets/arena/**.xml agrees with presets/arena.json"
+    else
+        bad "presets/arena/**.xml is stale -- see /tmp/vectrix-arena-xml.log"
+        cat /tmp/vectrix-arena-xml.log
+    fi
+else
+    printf '  \033[33mskip\033[0m  the XML: no preset kit at %s (set ARENA_PRESETS_KIT)\n' "$KIT"
 fi
 
 # ---------------------------------------------------------------------------

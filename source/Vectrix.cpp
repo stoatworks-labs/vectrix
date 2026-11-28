@@ -2,6 +2,7 @@
 
 #include <cstdio>
 
+#include "ArenaPresets.h"
 #include "Diag.h"
 #include "Presets.h"
 #include "render/Phosphor.h"
@@ -156,6 +157,12 @@ VectrixPlugin::VectrixPlugin( bool over ) : overInput( over )
 	applyVisibility( false );
 
 	diag::init();
+
+	// Resolume's own preset menu. Here and not in InitGL: the SDK builds a
+	// prototype instance when the plugin loads, before Arena lists its presets,
+	// so they are there on the first launch. Writes nothing outside Arena or
+	// Avenue.
+	stoatworks::arena_presets::installBundled( &diag::info );
 }
 
 void VectrixPlugin::declareParameters()
@@ -175,8 +182,15 @@ void VectrixPlugin::declareParameters()
 	SetParamRange( PT_SEED, 1.0f, 9999.0f );
 
 	// -- Source --------------------------------------------------------------
-	SetOptionParamInfo( PT_SOURCE, "Source", kSourceCount, params[ PT_SOURCE ] );
-	for( int i = 0; i < kSourceCount; ++i )
+	//Trace Input draws the clip below, and the generator has no clip below: in
+	//the source build it was a choice that gave a blank picture and nothing
+	//else, so the source build leaves it off. It is the last option, so every
+	//other one keeps its value and no saved composition moves.
+	static_assert( static_cast< int >( SourceKind::Trace ) == kSourceCount - 1,
+	               "Trace Input must stay the last Source, or hiding it renumbers the rest" );
+	const int sources = overInput ? kSourceCount : kSourceCount - 1;
+	SetOptionParamInfo( PT_SOURCE, "Source", sources, params[ PT_SOURCE ] );
+	for( int i = 0; i < sources; ++i )
 		SetParamElementInfo( PT_SOURCE, i, kSourceNames[ i ], static_cast< float >( i ) );
 
 	// -- Oscillator ----------------------------------------------------------
@@ -283,7 +297,10 @@ void VectrixPlugin::declareParameters()
 	// -- Compressor ----------------------------------------------------------
 	SetParamInfo( PT_COMP_ON, "Compressor", FF_TYPE_BOOLEAN, false );
 	standard( this, PT_COMP_THRESHOLD, "Threshold" );
-	standard( this, PT_COMP_RATIO, "Ratio" );
+	// Not "Ratio": the oscillator's ratio already has that name, and Arena keys a
+	// control by its name -- its REST API, Companion and a saved preset could
+	// only ever reach one of the two.
+	standard( this, PT_COMP_RATIO, "Comp Ratio" );
 	standard( this, PT_COMP_KNEE, "Knee" );
 	standard( this, PT_COMP_ATTACK, "Attack" );
 	standard( this, PT_COMP_RELEASE, "Release" );
@@ -729,15 +746,27 @@ FFResult VectrixPlugin::SetFloatParameter( unsigned int index, float value )
 	if( index >= PT_COUNT )
 		return FF_FAIL;
 
-	params[ index ] = value;
+	seedHostSaid();
 
 	if( index == PT_PRESET )
 	{
+		params[ index ]  = value;
 		const int chosen = static_cast< int >( std::lround( value ) );
 		if( chosen > 0 )
 			applyPreset( chosen );
 		return FF_SUCCESS;
 	}
+
+	//The host may be restating a value it still believes in rather than the
+	//operator moving anything. Letting that through would overwrite the
+	//preset's value in params[] AND read as an edit, dropping the dropdown
+	//straight back to Custom -- vertigo issue #2, reported from Resolume on
+	//Windows, and the same compare-by-value guard every sibling now carries.
+	if( hostIsRestatingItself( index, value ) )
+		return FF_SUCCESS;
+
+	const float previous = params[ index ];
+	params[ index ]      = value;
 
 	//Source and the pedal switches decide what the host is even shown.
 	if( index == PT_SOURCE || index == PT_VCA_ON || index == PT_GATE_ON
@@ -763,30 +792,79 @@ FFResult VectrixPlugin::SetFloatParameter( unsigned int index, float value )
 		return stoatworks::about::handleParam( index - PT_ABOUT_TEXT, value ) ? FF_SUCCESS : FF_FAIL;
 
 	//A slider moved while a preset is active means the operator has taken over,
-	//so the dropdown goes back to Custom. Compared by value, because hosts that
-	//honour the value events raised by applyPreset echo the preset's own numbers
-	//straight back through here -- and that echo must not un-set the preset.
-	if( params[ PT_PRESET ] > 0.5f )
+	//so the dropdown goes back to Custom. A restatement never gets this far, so
+	//anything covered by the preset that moves here is a real move.
+	if( presetValue( static_cast< int >( std::lround( params[ PT_PRESET ] ) ), index ) >= 0.0f
+	    && std::fabs( value - previous ) > 1e-4f )
 	{
-		const int active = static_cast< int >( std::lround( params[ PT_PRESET ] ) );
-		if( active > 0 && active <= presets::kCount )
-		{
-			const presets::Preset& preset = presets::kPresets[ active - 1 ];
-			for( int j = 0; j < presets::kParamCount; ++j )
-			{
-				if( kPresetParamIDs[ j ] != index )
-					continue;
-				if( std::fabs( value - preset.v[ j ] ) > 1e-6f )
-				{
-					params[ PT_PRESET ] = 0.0f;
-					RaiseParamEvent( PT_PRESET, FF_EVENT_FLAG_VALUE );
-				}
-				break;
-			}
-		}
+		params[ PT_PRESET ] = 0.0f;
+		RaiseParamEvent( PT_PRESET, FF_EVENT_FLAG_VALUE );
 	}
 
 	return FF_SUCCESS;
+}
+
+const unsigned int* VectrixPlugin::PresetParamIDsForTest( int& count )
+{
+	count = presets::kParamCount;
+	return kPresetParamIDs;
+}
+
+unsigned int VectrixPlugin::PresetIDForTest()
+{
+	return PT_PRESET;
+}
+
+void VectrixPlugin::seedHostSaid()
+{
+	//Seeded on first parameter traffic and before applyPreset can ever run:
+	//seeded afterwards it would record the preset's own values as the host's
+	//opening position, and the host's next restatement would read as an edit.
+	if( hostSaidSeeded )
+		return;
+
+	for( unsigned int i = 0; i < PT_COUNT; ++i )
+		hostSaid[ i ] = params[ i ];
+
+	hostSaidSeeded = true;
+}
+
+float VectrixPlugin::presetValue( int presetIndex, unsigned int id ) const
+{
+	if( presetIndex < 1 || presetIndex > presets::kCount )
+		return -1.0f;
+
+	const presets::Preset& preset = presets::kPresets[ presetIndex - 1 ];
+	for( int j = 0; j < presets::kParamCount; ++j )
+		if( kPresetParamIDs[ j ] == id )
+			return preset.v[ j ];
+
+	return -1.0f;
+}
+
+bool VectrixPlugin::hostIsRestatingItself( unsigned int index, float value )
+{
+	const float lastFromHost = hostSaid[ index ];
+	hostSaid[ index ]        = value;
+
+	const float fromPreset = presetValue( static_cast< int >( std::lround( params[ PT_PRESET ] ) ), index );
+	if( fromPreset < 0.0f )
+		return false;
+
+	//A quantisation allowance rather than a float epsilon. Several preset
+	//values here are option and integer values (Sides 5, Bits 16), and 1e-3 of
+	//those is still far below a step.
+	const float same = 1e-3f * std::max( 1.0f, std::fabs( fromPreset ) );
+
+	if( std::fabs( value - fromPreset ) <= same )
+		return true;//the host agreeing with the preset: nothing to write
+
+	if( std::fabs( value - lastFromHost ) > same )
+		return false;//neither: the operator has taken over
+
+	//Not logged: a host that pushes every parameter every frame would put a
+	//line here every frame.
+	return true;
 }
 
 void VectrixPlugin::applyPreset( int presetIndex )
@@ -809,6 +887,11 @@ void VectrixPlugin::applyPreset( int presetIndex )
 		params[ id ] = preset.v[ j ];
 		RaiseParamEvent( id, FF_EVENT_FLAG_VALUE );
 	}
+
+	//A preset can change Source and the pedal switches, which decide what the
+	//host is shown. This used to happen only when the host echoed those values
+	//back, and an echo is now recognised as one and goes no further.
+	applyVisibility( true );
 }
 
 float VectrixPlugin::GetFloatParameter( unsigned int index )
@@ -995,6 +1078,7 @@ BeamGeometry::RenderParams VectrixPlugin::renderParams( const Resolved& resolved
 	rp.graticule = std::clamp( params[ PT_GRATICULE ], 0.0f, 1.0f );
 	rp.faceBlack = std::clamp( params[ PT_FACE_BLACK ], 0.0f, 1.0f );
 	rp.opacity   = resolved.mix;
+	rp.straightAlpha = !overInput;//Resolume reads a source's pixels straight
 
 	//The contrast filter, interpolated between clear glass and a filter the
 	//colour of the phosphor -- which is how a real scope's filter kills ambient
@@ -1036,6 +1120,21 @@ FFResult VectrixPlugin::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	}
 
 	clock.Update( lastHostTime );
+
+	//The same instant rendered again: Resolume draws one frame to the preview,
+	//the output and a thumbnail. The figure, the phosphor, the trace mask, the
+	//LFOs and the audio envelope are all state, and stepping them again ran the
+	//beam fast and aged the phosphor whenever the preview monitor was open.
+	//The picture is the one already drawn, so draw it again.
+	if( clock.Repeated() )
+	{
+		const Resolved resolved = Resolve( params, modulation, static_cast< double >( bpm ) );
+		const BeamGeometry::RenderParams rp = renderParams( resolved, clock.FrameSeconds() );
+		if( beam.Present( rp, pGL->HostFBO, viewport, clipTexture, maxU, maxV ) )
+			return FF_SUCCESS;
+		//Nothing drawn yet to show again: fall through and render it.
+	}
+
 	updateAudio();
 
 	const Resolved resolved = Resolve( params, modulation, static_cast< double >( bpm ) );

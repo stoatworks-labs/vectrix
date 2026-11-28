@@ -49,6 +49,17 @@ public:
 		return frameSeconds;
 	}
 
+	/// True when this call is the same instant rendered again. Resolume renders
+	/// one frame to the preview, the output and a thumbnail; a second call with
+	/// a clock that has not moved is that, and owes the signal nothing. Before
+	/// 0.1.14 the clamp below turned each one into 1/240 s of beam, so the figure
+	/// ran fast and the phosphor decayed early whenever the preview was open.
+	/// Now() does not move on a repeat.
+	bool Repeated() const
+	{
+		return repeated;
+	}
+
 	/// How many samples to synthesise for this frame at this rate. Always at
 	/// least 2 -- one sample makes no segment and the renderer would draw
 	/// nothing -- and never more than kMaxBlock.
@@ -72,11 +83,14 @@ public:
 	void Reset();
 
 private:
-	/// A frame shorter than this is a duplicate call or a clock that has not
-	/// moved; one longer is a stall, a scrub or a dropped frame. Both are
-	/// clamped rather than believed.
+	/// A frame shorter than this is clamped up to it, one longer (a stall, a
+	/// scrub or a dropped frame) down to the other. A clock that has not moved
+	/// at all is neither: see Repeated().
 	static constexpr double kMinFrameSeconds = 1.0 / 240.0;
 	static constexpr double kMaxFrameSeconds = 1.0 / 24.0;
+
+	/// Closer together than this is the same instant.
+	static constexpr double kRepeatSeconds = 0.0005;
 
 	std::chrono::steady_clock::time_point startTime = std::chrono::steady_clock::now();
 
@@ -88,6 +102,7 @@ private:
 	double now          = 0.0;
 	double lastNow      = -1.0;
 	double frameSeconds = 1.0 / 60.0;
+	bool repeated       = false;
 };
 
 } // namespace vectrix

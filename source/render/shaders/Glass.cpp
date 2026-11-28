@@ -56,6 +56,7 @@ uniform float Opacity;
 
 uniform float HasClip;  //0 for the source build, which has no input at all
 uniform vec2  ClipMaxUV;//the host's padding, applied only where the clip is read
+uniform float StraightOut;//1 for Resolume's source build, which is read as straight colour
 
 in vec2 uv;
 
@@ -214,13 +215,37 @@ void main()
 	float emissive = clamp( max( emitted.r, max( emitted.g, emitted.b ) ), 0.0, 1.0 );
 	float coverage = HasClip > 0.5 ? max( FaceBlack * faceMask, emissive ) : faceMask;
 
-	float alpha = clamp( max( throughA, coverage ), 0.0, 1.0 ) * Opacity;
-
 	//Only the floor is clamped. Nothing here can produce negative light, so a
 	//negative value means the clip arrived with one; clamping the ceiling as well
 	//would quietly change a passthrough of any clip that carries values above 1,
 	//which some do.
-	fragColor = vec4( max( colour, vec3( 0.0 ) ), alpha );
+	colour = max( colour, vec3( 0.0 ) );
+
+	if( HasClip > 0.5 )
+	{
+		//Effect: premultiplied in and out, and Mix is a dry/wet back to the clip
+		//as it arrived -- unwarped, untinted. Before 0.1.14 Mix scaled the alpha
+		//alone, which in premultiplied colour is additive light: over black it
+		//changed nothing at all, over anything else it brightened.
+		vec4 wet = vec4( colour, clamp( max( throughA, coverage ), 0.0, 1.0 ) );
+		vec4 dry = texture( ClipTexture, uv * ClipMaxUV );
+		fragColor = Opacity >= 1.0 ? wet : mix( dry, wet, Opacity );
+	}
+	else if( StraightOut > 0.5 )
+	{
+		//Resolume's source: Resolume reads a source's pixels as STRAIGHT colour,
+		//so the face's light goes out undivided by its own edge and Mix fades
+		//the alpha alone. Premultiplied, as before 0.1.14, the antialiased rim
+		//of the face was darkened by its own coverage a second time.
+		float alpha = clamp( coverage, 0.0, 1.0 );
+		fragColor = vec4( alpha > 1e-4 ? colour / alpha : vec3( 0.0 ), alpha * Opacity );
+	}
+	else
+	{
+		//Anything that composites premultiplied (the browser demo's canvas):
+		//Mix fades the colour with the alpha.
+		fragColor = vec4( colour, clamp( coverage, 0.0, 1.0 ) ) * Opacity;
+	}
 }
 )";
 

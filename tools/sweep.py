@@ -146,8 +146,12 @@ CONTEXT = {
     # The compressor needs something above its threshold to compress.
     "Compressor": fx("Compressor", **{"Deflection": 0.9}),
     "Threshold": fx("Compressor", **{"Deflection": 0.9}),
-    "Ratio": fx("Compressor", **{"Deflection": 0.9}),
-    "Knee": fx("Compressor", **{"Deflection": 0.9, "Ratio": 0.8}),
+    # Auto Makeup off, as for Makeup: on a steady tone the automatic makeup
+    # gain restores the level whatever the ratio, so the picture cannot move.
+    # (Until 0.1.14 this was keyed "Ratio" -- the oscillator's name too -- and
+    # the compressor's ratio was never swept at all.)
+    "Comp Ratio": fx("Compressor", **{"Deflection": 0.9, "Auto Makeup": 0}),
+    "Knee": fx("Compressor", **{"Deflection": 0.9, "Comp Ratio": 0.8}),
     "Attack": fx("Compressor", **{"Deflection": 0.9}),
     "Release": fx("Compressor", **{"Deflection": 0.9}),
     "Makeup": fx("Compressor", **{"Deflection": 0.9, "Auto Makeup": 0}),

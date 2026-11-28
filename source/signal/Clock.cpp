@@ -38,6 +38,10 @@ void Clock::Update( double hostTime )
 		const auto elapsed = std::chrono::steady_clock::now() - startTime;
 		raw                = std::chrono::duration< double >( elapsed ).count();
 
+		repeated = lastNow >= 0.0 && raw >= lastNow && raw - lastNow < kRepeatSeconds;
+		if( repeated )
+			return;//the same instant again: nothing moves, not even lastNow
+
 		now          = raw;
 		frameSeconds = std::clamp( lastNow >= 0.0 ? now - lastNow : kMaxFrameSeconds,
 		                           kMinFrameSeconds, kMaxFrameSeconds );
@@ -87,6 +91,12 @@ void Clock::Update( double hostTime )
 	//Monotonic on the way out. A host that scrubs backwards hands us a negative
 	//delta; the figure should carry on from where it is rather than unwinding,
 	//because a deflection amplifier has no idea the transport moved.
+	//The same instant rendered again. Now() stays put and frameSeconds keeps
+	//the last real frame's length; the plugin draws what it drew.
+	repeated = lastNow >= 0.0 && scaled >= lastNow && scaled - lastNow < kRepeatSeconds;
+	if( repeated )
+		return;
+
 	if( lastNow >= 0.0 )
 	{
 		const double delta = scaled - lastNow;
@@ -121,6 +131,7 @@ void Clock::Reset()
 	lastRawTime = -1.0;
 	lastNow     = -1.0;
 	now         = 0.0;
+	repeated    = false;
 	//clockScale deliberately survives: the host has not changed, and
 	//re-deciding costs two frames of wrong-rate motion every time Reset is hit.
 }

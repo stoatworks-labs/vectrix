@@ -118,6 +118,8 @@ bool BeamGeometry::InitGL()
 
 void BeamGeometry::DeInitGL()
 {
+	rendered = false;
+
 	traceShader.FreeGLResources();
 	decayShader.FreeGLResources();
 	brightShader.FreeGLResources();
@@ -169,9 +171,29 @@ void BeamGeometry::SetPreludeUniforms( FFGLShader& shader, const RenderParams& p
 // One frame
 // ---------------------------------------------------------------------------
 
+bool BeamGeometry::Present( const RenderParams& params, GLuint hostFBO, const GLint viewport[ 4 ],
+                            GLuint clipTexture, float maxU, float maxV )
+{
+	if( !rendered )
+		return false;
+
+	RenderParams again  = params;
+	again.clearHistory  = false;
+	return draw( nullptr, 0, again, hostFBO, viewport, clipTexture, maxU, maxV, true );
+}
+
 bool BeamGeometry::Render( const Sample* samples, int n, const RenderParams& params,
                            GLuint hostFBO, const GLint viewport[ 4 ],
                            GLuint clipTexture, float maxU, float maxV )
+{
+	const bool drawn = draw( samples, n, params, hostFBO, viewport, clipTexture, maxU, maxV, false );
+	rendered         = rendered || drawn;
+	return drawn;
+}
+
+bool BeamGeometry::draw( const Sample* samples, int n, const RenderParams& params,
+                         GLuint hostFBO, const GLint viewport[ 4 ],
+                         GLuint clipTexture, float maxU, float maxV, bool again )
 {
 	if( viewport == nullptr )
 		return false;
@@ -233,8 +255,10 @@ bool BeamGeometry::Render( const Sample* samples, int n, const RenderParams& par
 		phosphorBuffer[ 1 ].ClearTo( 0.0f, 0.0f, 0.0f, 0.0f );
 	}
 
-	const int target  = phosphorIndex;
-	const int history = 1 - phosphorIndex;
+	// Drawn again, the face is the buffer the last render wrote, which is the
+	// one phosphorIndex is NOT pointing at now that it has flipped.
+	const int target  = again ? 1 - phosphorIndex : phosphorIndex;
+	const int history = 1 - target;
 
 	//-----------------------------------------------------------------------
 	// Everything the shape of the face implies, worked out once.
@@ -264,7 +288,7 @@ bool BeamGeometry::Render( const Sample* samples, int n, const RenderParams& par
 	// the whole point is that the driver orphans the old storage rather than
 	// waiting for the previous frame's draw to finish reading it.
 	//-----------------------------------------------------------------------
-	if( n > 0 )
+	if( n > 0 && !again )
 	{
 		glBindBuffer( GL_ARRAY_BUFFER, traceVBO );
 		glBufferData( GL_ARRAY_BUFFER,
@@ -274,8 +298,10 @@ bool BeamGeometry::Render( const Sample* samples, int n, const RenderParams& par
 	}
 
 	//-----------------------------------------------------------------------
-	// 1 and 2. Decay, then deposit, into the same target.
+	// 1 and 2. Decay, then deposit, into the same target. Not when drawing the
+	// last frame again: that frame has already decayed and been deposited.
 	//-----------------------------------------------------------------------
+	if( !again )
 	{
 		ScopedFBOBinding fbo( phosphorBuffer[ target ].GetGLID(), ScopedFBOBinding::RB_REVERT );
 
@@ -472,6 +498,7 @@ bool BeamGeometry::Render( const Sample* samples, int n, const RenderParams& par
 		glassShader.Set( "Opacity", std::clamp( params.opacity, 0.0f, 1.0f ) );
 
 		glassShader.Set( "HasClip", clipTexture != 0 ? 1.0f : 0.0f );
+		glassShader.Set( "StraightOut", params.straightAlpha ? 1.0f : 0.0f );
 		glassShader.Set( "ClipMaxUV", maxU, maxV );
 
 		quad.Draw();
@@ -492,7 +519,8 @@ bool BeamGeometry::Render( const Sample* samples, int n, const RenderParams& par
 
 	glBindBuffer( GL_ARRAY_BUFFER, 0 );
 
-	phosphorIndex = history;
+	if( !again )
+		phosphorIndex = history;
 
 	return true;
 }
