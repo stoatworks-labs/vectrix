@@ -391,6 +391,11 @@ a control can be stone dead while everything compiles, links, loads and renders.
 - The energy, dwell, rate, point, blank and identity invariants above.
 - The Householder matrix preserves norm to float precision.
 - Every parameter measurably changes the output.
+- From 0.1.14: a preset survives the host restating a value (`--hosts`), a
+  repeat render of the same instant leaves the picture as it was (`--repeat`),
+  Trace's Mix at 0 is the clip exactly (`--mix`), and Resolume's preset menu
+  matches the Preset control (`tools/arena_presets_table.py --check`, and the
+  preset kit's `build . --check` on the compiled-in XML).
 - The macOS bundles are universal (checked with `lipo`, not the build log) and
   export `plugMain`.
 - libopus, libogg and libopusfile build from source as universal static
@@ -417,7 +422,13 @@ a control can be stone dead while everything compiles, links, loads and renders.
   required in GL 4.1 but runs at reduced rate on some parts.
 - **Nothing has been run on Intel**, so the denormal flushing is untested where
   it matters.
-- The Windows build compiles in CI and has never been run.
+- The Windows build has been driven once, in Arena 7.27.1 on a VM with software
+  rendering (plugin-bench's gate, v0.1.14; from v0.1.5 it was only checked to load
+  and register): both plugins load, every control
+  matches its declaration and moves the picture (75 on the source, 76 on
+  Trace), all 19 presets recall exactly, and Arena stays up. Never on a real
+  Windows graphics driver. The gate can't feed the Audio File source: Arena's
+  REST API doesn't list file parameters.
 - No performance figure comes from CI — hosted macOS runners have no GPU.
 - **The OpenFX build has only been run on Resolve's Fusion page.** From v0.1.12
   (the by-id declaration lookup above, which ended a segfault on every render

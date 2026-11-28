@@ -79,6 +79,14 @@ macOS builds are signed and notarised and open normally. The Windows builds are 
   can also take that clip *as* the signal, tracing its edges with the beam.
 
 Both declare the same parameters, so a composition can be moved between them.
+The one difference is the **Source** menu: on the source it has no **Trace Input**,
+because the source has no clip below it to trace.
+
+From v0.1.14 **Mix** on Vectrix Trace mixes between the clip and the trace: 0 is
+the clip untouched, 1 is only the trace. Before, over a black or opaque clip it
+only faded the trace's alpha, so over black it did nothing you could see. The
+source now hands Resolume straight alpha, which is what Resolume expects from a
+source, so the beam's soft rim is no longer darkened twice.
 
 ## Why brightness follows dwell time
 
@@ -119,7 +127,9 @@ actually cut off during flyback. Nothing is skipping the flyback line.
 - **Trace** (effect only) — finds the edges of the clip below and walks them with
   the beam. **Expect it to be excellent on titles, logos, graphics and line art,
   and a scribble on real footage.** That's down to the problem itself, and
-  there isn't a setting that fixes it.
+  there isn't a setting that fixes it. From v0.1.14 the Vectrix source no longer
+  lists **Trace Input** in its Source menu, where it only gave a blank picture;
+  only the Vectrix Trace effect can trace an input.
 
 ## Effects
 
@@ -148,6 +158,11 @@ Three worth calling out:
   usable, since scope music has wildly varying level. Its limiter offers **Gain**
   (the figure shrinks) or **Rail** (the figure flattens against the edge of the
   screen, the way a deflection amplifier does when it runs out of headroom).
+  From v0.1.14 its ratio is called **Comp Ratio**. It shared the name Ratio with
+  the oscillator's, and Resolume tells controls apart by name, so its REST API,
+  Companion and a saved preset could only ever reach the oscillator's. A
+  composition saved with an older version brings the compressor's ratio back at
+  its default.
 - **Slew limiter** rounds every corner, and turns Sample & Hold from a
   constellation into a constellation with strings.
 
@@ -169,13 +184,43 @@ The face buffer is sized by the **spot**, not by the output, so 4K costs about
 two and a half times 1080p rather than four. What actually drives the cost is
 Focus: a sharper tube resolves more, and costs more for it.
 
+From v0.1.14, when Resolume renders the same frame again for the preview or a
+thumbnail, Vectrix redraws the last frame instead of running the signal path
+again. The phosphor no longer decays twice as fast while a panel is open, and
+the repeat costs almost nothing.
+
 ## Controls
 
 A hundred and seventy-odd of them, in twenty-seven groups. That's a lot, I know,
 but the effect parameters *are* the plugin, so cutting them wouldn't help. Start
 from a **preset** (each one is a whole machine rather than a set of slider
 positions, so turning one knob on it does something you can predict) and go from
-there.
+there. From v0.1.14 the Preset control stays on the preset you picked: before,
+it could drop to Custom on its own when the host repeated a value it had already
+sent. Now only moving a control yourself does that.
+
+**Resolume's own preset menu** (the dropdown at the top of the plugin's panel)
+has nineteen from v0.1.14, on both plugins: the fifteen factory presets, which
+also set the Preset control so the two agree, plus four built on them.
+**Drifting Lissajous** is Lissajous detuned a hair, so the figure slowly turns
+through itself; **Hard Sync Sweep** is Lissajous with Y free-running and
+hard-synced to X; **Ringing Amplifier** is Spinning Cube through a deflection
+amplifier with too little bandwidth and too little damping, so every corner
+rings; **Worn Tube** is Vectrex on a tired tube, blooming, with a faint retrace,
+a wide halo and a yoke slightly out of true. Vectrix hides a pedal's controls
+until the pedal is on and a source's controls until it's chosen, and Arena only
+stores what's showing, so a menu preset writes the controls Arena can see and
+sets the Preset control, and the plugin applies the rest itself, exactly as
+picking it from the Preset control does. There's nothing to install: the first
+time Arena or Avenue loads Vectrix, it writes them into `Documents/Resolume
+Arena/Presets/Sources/SW Vectrix/` and `Documents/Resolume Arena/Presets/Video
+Effects/SW Vectrix Trace/` before Resolume reads those folders. They leave Seed,
+Detail, the tube's framing (Face Aspect, Corner Radius, Screen Size, Curvature,
+Vignette, Offset X and Y), Mix, the Audio routing, the LFOs, the Mod 1–4 matrix
+and, on the effect, Arena's Opacity alone. Vectrix only replaces a preset it
+wrote and you haven't changed: edit one and yours stays, delete one and it stays
+gone. Delete a plugin's folder to get its presets back, or set
+`STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 ## Watch it
 
